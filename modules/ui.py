@@ -366,6 +366,7 @@ def save_switch_states():
         "mouth_mask": modules.globals.mouth_mask,
         "show_mouth_mask_box": modules.globals.show_mouth_mask_box,
         "mouth_mask_size": modules.globals.mouth_mask_size,
+        "hand_occlusion": modules.globals.hand_occlusion,
     }
     try:
         with open("switch_states.json", "w") as f:
@@ -409,6 +410,7 @@ def load_switch_states():
     modules.globals.mouth_mask = state.get("mouth_mask", False)
     modules.globals.show_mouth_mask_box = state.get("show_mouth_mask_box", False)
     modules.globals.mouth_mask_size = state.get("mouth_mask_size", 0.0)
+    modules.globals.hand_occlusion = state.get("hand_occlusion", False)
 
 
 # ─── thread-safe status bridge ───────────────────────────────────────────
@@ -663,6 +665,8 @@ class MainWindow(QMainWindow):
                                "Blend face edges smoothly using Poisson blending")
         self.sw_color_fix = make("color_correction", "Fix Blueish Cam",
                                  "Fix blue/green color cast from some webcams")
+        self.sw_hand_occlusion = make("hand_occlusion", "Hand Occlusion",
+                                      "Keep hands in front of the face from being covered by the swap")
         self.sw_show_fps = make("show_fps", "Show FPS",
                                 "Display frames-per-second counter on the live preview")
 
@@ -677,13 +681,15 @@ class MainWindow(QMainWindow):
             self.sw_keep_frames, self.sw_many_faces,
             self.sw_map_faces, self.sw_show_fps,
             self.sw_poisson, self.sw_color_fix,
+            self.sw_hand_occlusion,
         ]
         for i, w in enumerate(items):
             grid.addWidget(w, i // 2, i % 2)
 
         # Face enhancer dropdown
         enhancer_label = QLabel(_("Face Enhancer:"))
-        grid.addWidget(enhancer_label, len(items) // 2, 0)
+        enhancer_row = (len(items) + 1) // 2
+        grid.addWidget(enhancer_label, enhancer_row, 0)
 
         self.cb_enhancer = QComboBox()
         self.cb_enhancer.addItems(["None", "GFPGAN", "GPEN-512", "GPEN-256"])
@@ -697,7 +703,7 @@ class MainWindow(QMainWindow):
         self.cb_enhancer.setCurrentText(initial)
         self.cb_enhancer.currentTextChanged.connect(self._on_enhancer_change)
         self.cb_enhancer.setToolTip(_("Select a face enhancement model (None = no enhancement)"))
-        grid.addWidget(self.cb_enhancer, len(items) // 2, 1)
+        grid.addWidget(self.cb_enhancer, enhancer_row, 1)
 
         return card
 
