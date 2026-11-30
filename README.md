@@ -21,8 +21,10 @@ on first run.)
 5. writes a `launch.bat` for the detected GPU — **start the app with
    `launch.bat`** from then on.
 
-Re-running the installer on a PC that already has it just re-runs setup
-(safe — it skips models that are already there).
+**To update:** download the installer again and run it. On a PC that already
+has Deep-Live-Cam it copies the latest code over the install, then re-runs
+setup for any new dependencies or model files. The venv, models, Working
+Models photos, settings and the Kinetix key are left alone. Close the app first.
 
 Maintainers: `setup.ps1` is the setup logic; the installer `.bat` lives outside
 git (it embeds the key) — rebuild it from a teammate's copy or the CET build if
