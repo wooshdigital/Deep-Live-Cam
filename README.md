@@ -26,6 +26,16 @@ has Deep-Live-Cam it copies the latest code over the install, then re-runs
 setup for any new dependencies or model files. The venv, models, Working
 Models photos, settings and the Kinetix key are left alone. Close the app first.
 
+**Automatic update prompt:** every start via `launch.bat` runs `check_update.py`,
+which compares `version.txt` with the one on GitHub `main`. If they differ,
+the user gets an "update now?" box; Yes updates the same way as the installer,
+then the app starts. Offline or No just starts the current version.
+
+**Maintainers — shipping an update to the team:** merge to `main`, then bump
+`version.txt` (e.g. `2026.12.05`) in a commit on `main`. Every install is
+offered the update on its next launch. Commits that don't change
+`version.txt` prompt nobody.
+
 Maintainers: `setup.ps1` is the setup logic; the installer `.bat` lives outside
 git (it embeds the key) — rebuild it from a teammate's copy or the CET build if
 lost. New model versions = publish a new release tag and bump `$ReleaseTag`.

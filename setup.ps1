@@ -156,13 +156,23 @@ if (Test-Path $KinetixKeyFile) {
 }
 
 # ---- launch.bat for this PC's provider ----
-@"
+# check_update.py re-runs this script while launch.bat is still running, and
+# cmd re-reads a running .bat by byte offset -- so only rewrite it when it
+# actually changed, and NEVER edit the first three lines: cmd resumes right
+# after the check_update line, so anything below it is read from the new file
+# correctly only while the bytes above it stay identical.
+$launch = @"
 @echo off
 cd /d "%~dp0"
+"%~dp0venv\Scripts\python.exe" check_update.py
 "%~dp0venv\Scripts\python.exe" sync_working_models.py
 "%~dp0venv\Scripts\python.exe" run.py --execution-provider $provider
 pause
-"@ | Out-File -Encoding ascii launch.bat
+"@
+$launchPath = Join-Path $PSScriptRoot 'launch.bat'
+if (-not (Test-Path $launchPath) -or ((Get-Content $launchPath -Raw).Trim() -ne $launch.Trim())) {
+    $launch | Out-File -Encoding ascii $launchPath
+}
 
 Step 'Done'
 Write-Host "Setup complete. Start the app with launch.bat (provider: $provider)." -ForegroundColor Green
